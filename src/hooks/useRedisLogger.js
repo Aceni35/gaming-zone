@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { parseTerminals } from '../lib/stations';
 
 const URL = import.meta.env.VITE_UPSTASH_REDIS_REST_URL;
 const TOKEN = import.meta.env.VITE_UPSTASH_REDIS_REST_TOKEN;
@@ -6,13 +7,16 @@ const KEY = import.meta.env.VITE_REDIS_KEY || 'pancafe:terminals';
 
 /**
  * Reads the terminals key from Upstash Redis every `intervalMs` and logs it to the console.
- * Returns the latest data, when it was last received (its `sentAt`, or the fetch time
- * if it has none) and whether the first read has finished.
+ * Returns the latest data, the floor stations parsed from it, when it was last received
+ * (its `sentAt`, or the fetch time if it has none), whether the first read has finished
+ * and whether the last read failed (the last known stations are kept).
  */
 export function useRedisLogger(intervalMs = 60000) {
   const [data, setData] = useState(null);
   const [lastReceivedAt, setLastReceivedAt] = useState(null);
   const [checked, setChecked] = useState(false);
+  const [stations, setStations] = useState(null);
+  const [error, setError] = useState(false);
 
   useEffect(() => {
     if (!URL || !TOKEN) {
@@ -41,10 +45,16 @@ export function useRedisLogger(intervalMs = 60000) {
         console.log(`[redis] ${KEY} @ ${new Date().toLocaleTimeString()}`, parsed);
 
         const sentAt = Date.parse(parsed?.sentAt);
+        const receivedAt = Number.isNaN(sentAt) ? Date.now() : sentAt;
         setData(parsed);
-        setLastReceivedAt(Number.isNaN(sentAt) ? Date.now() : sentAt);
+        setStations(parseTerminals(parsed, receivedAt));
+        setLastReceivedAt(receivedAt);
+        setError(false);
       } catch (e) {
-        if (e.name !== 'AbortError') console.error('[redis] read failed', e);
+        if (e.name !== 'AbortError') {
+          console.error('[redis] read failed', e);
+          setError(true);
+        }
       } finally {
         if (!controller.signal.aborted) setChecked(true);
       }
@@ -58,5 +68,5 @@ export function useRedisLogger(intervalMs = 60000) {
     };
   }, [intervalMs]);
 
-  return { data, lastReceivedAt, checked };
+  return { data, stations, lastReceivedAt, checked, error };
 }

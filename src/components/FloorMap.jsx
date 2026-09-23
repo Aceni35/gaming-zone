@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { COLORS, TYPE_INFO, elapsed, formatDuration, stationPos } from '../lib/stations';
+import { COLORS, TYPE_INFO, elapsed, formatDuration } from '../lib/stations';
 
 const { cyan: CY, pink: PK, amber: AM, red: RD } = COLORS;
 const RULE = '2px solid rgba(243,242,242,.22)';
@@ -75,20 +75,20 @@ export default function FloorMap({ stations, now, filter, selected, onSelect, na
       <div ref={mapRef} style={{ overflowX: 'auto', WebkitOverflowScrolling: 'touch', background: '#0f0e14', border: RULE, padding: 'clamp(8px,2vw,14px)' }}>
         <div style={{ position: 'relative', minWidth: narrow ? 560 : 0, width: '100%', maxWidth: 'calc((100vh - 120px) * 1.2)', aspectRatio: '768/640', containerType: 'inline-size', borderTop: '3px solid rgba(243,242,242,.55)', borderLeft: '3px solid rgba(243,242,242,.55)', borderRight: '3px solid rgba(243,242,242,.55)' }}>
           <div style={{ position: 'absolute', left: '44.9%', top: '21.6%', width: 3, height: '57.6%', background: 'rgba(243,242,242,.55)' }} />
-          <div style={{ position: 'absolute', left: '4.6%', top: '18%', fontSize: 'clamp(9px,1.3cqw,12px)', fontWeight: 600, letterSpacing: '.14em', textTransform: 'uppercase', color: AM }}>Premium</div>
+          <div style={{ position: 'absolute', left: '4.6%', top: '18%', fontSize: 'clamp(9px,1.3cqw,12px)', fontWeight: 600, letterSpacing: '.14em', textTransform: 'uppercase', color: AM }}>VIP</div>
 
           {(stations || []).map((s) => {
             const el = elapsed(s, now);
             const long = s.occupied && el >= longMs;
             const ps = s.type === 'ps5';
-            const [l, t] = stationPos(s.id) || [0, 0];
+            const [l, t] = s.pos;
             const accent = offline ? RD : s.occupied ? (long ? RD : PK) : CY;
             return (
               <button
                 key={s.id}
                 className="station-btn"
                 onClick={() => onSelect(selected === s.id ? null : s.id)}
-                aria-label={`${s.id} ${offline ? 'closed' : s.occupied ? 'in use' : 'free'}`}
+                aria-label={`${s.label} ${offline ? 'closed' : s.occupied ? 'in use' : 'free'}`}
                 style={{
                   position: 'absolute', left: `${l}%`, top: `${t}%`,
                   width: ps ? '11%' : '9%', height: ps ? '13.2%' : '8.2%',
@@ -104,7 +104,7 @@ export default function FloorMap({ stations, now, filter, selected, onSelect, na
                   transition: 'opacity .2s',
                 }}
               >
-                <span style={{ fontSize: 'clamp(10px,1.25cqw,11px)', fontWeight: 600, letterSpacing: '.1em', color: s.type === 'premium' ? AM : 'rgba(243,242,242,.7)' }}>{s.id}</span>
+                <span style={{ fontSize: 'clamp(10px,1.25cqw,11px)', fontWeight: 600, letterSpacing: '.1em', color: s.type === 'premium' ? AM : 'rgba(243,242,242,.7)', whiteSpace: 'nowrap' }}>{s.label}</span>
                 <span style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 'clamp(10px,1.8cqw,16px)', lineHeight: 1, whiteSpace: 'nowrap', color: accent }}>
                   {offline ? 'OFF' : s.occupied ? formatDuration(el, compact) : 'FREE'}
                 </span>

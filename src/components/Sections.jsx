@@ -1,4 +1,4 @@
-import { COLORS } from '../lib/stations';
+import { COLORS, SPECS } from '../lib/stations';
 import ImageSlot from './ImageSlot';
 
 const RULE = '2px solid rgba(243,242,242,.22)';
@@ -7,9 +7,12 @@ const kicker = (color) => ({ fontSize: 12, fontWeight: 600, letterSpacing: '.14e
 const h2 = { fontSize: 'clamp(32px,4.5vw,56px)', lineHeight: 0.95, letterSpacing: '-.03em', margin: 0 };
 
 const TYPES = [
-  { count: '15 stations', name: 'Standard PC', text: 'The main floor. Grab a seat with your squad and queue up.', color: COLORS.cyan },
-  { count: '5 stations', name: 'Premium PC', text: 'Top-tier rigs along the left wall for ranked nights.', color: COLORS.amber },
-  { count: '3 consoles', name: 'PlayStation 5', text: 'FIFA, UFC and more, played from the couch.', color: COLORS.pink },
+  { count: '15 stations', name: 'PC', text: 'The main floor. Grab a seat with your squad and queue up.', color: COLORS.cyan,
+    specs: [{ label: 'PC-1 – PC-10', items: SPECS.pc }, { label: 'PC-11 – PC-15', items: SPECS.pcTop }] },
+  { count: '5 stations', name: 'VIP', text: 'Top-tier rigs along the left wall for ranked nights.', color: COLORS.amber,
+    specs: [{ label: 'VIP-1 – VIP-5', items: SPECS.premium }] },
+  { count: '3 consoles', name: 'PlayStation 5', text: 'FIFA, UFC and more, played from the couch.', color: COLORS.pink,
+    specs: [{ label: 'PS-1 – PS-3', items: SPECS.ps5 }] },
 ];
 
 export function StationTypes() {
@@ -20,6 +23,18 @@ export function StationTypes() {
           <div style={{ ...kicker(t.color), marginBottom: 18 }}>{t.count}</div>
           <h3 style={{ fontSize: 28, margin: '0 0 10px' }}>{t.name}</h3>
           <p style={{ margin: 0, color: 'rgba(243,242,242,.75)' }}>{t.text}</p>
+          {t.specs.map((g) => (
+            <div key={g.label} style={{ marginTop: 20, paddingTop: 14, borderTop: RULE }}>
+              <div style={{ ...kicker(t.color), marginBottom: 10 }}>{g.label}</div>
+              <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 6 }}>
+                {g.items.map((item) => (
+                  <li key={item} style={{ display: 'flex', alignItems: 'center', gap: 10, fontWeight: 600, fontSize: 15 }}>
+                    <span style={{ flex: 'none', width: 6, height: 6, background: t.color, boxShadow: `0 0 8px ${t.color}` }} />{item}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
         </div>
       ))}
     </section>
@@ -68,15 +83,43 @@ export function Gallery({ narrow, instaHandle, instaUrl }) {
   );
 }
 
+// `hours` is thousands of hours in the main game. `circuits` is the competitive record,
+// grouped by circuit; `result` picks the chip style in RESULTS.
 const OWNERS = [
-  { id: 'owner-1', photo: '/uploads/owner-1.jpg', player: 'Player 01', name: 'Ildiar Demiri', tag: '@scorpioon', game: 'CS2', seat: 'PS1', color: COLORS.cyan },
-  { id: 'owner-2', photo: '/uploads/owner-2.jpg', player: 'Player 02', name: 'Aco Nilovic', tag: '@gamertag', game: 'CS2', seat: 'P01', color: COLORS.pink },
+  {
+    id: 'owner-1', photo: '/uploads/owner-1.jpg', player: 'Player 01', name: 'Ildiar Demiri', tag: 'ScorpiioooN', game: 'CS2', hours: 13, color: COLORS.cyan,
+    circuits: [
+      { name: 'IESF', sub: 'International', events: [
+        { event: 'World Championship', meta: 'Indonesia · 2022', result: 'intl' },
+        { event: 'European Championship', meta: 'Romania · 2022', result: 'intl' },
+      ] },
+      { name: 'RaiGamers', sub: 'Kosovo league', events: [
+        { event: 'Season 1', meta: 'Kosovo', result: 'top2' },
+        { event: 'Season 2', meta: 'Kosovo', result: 'top8' },
+      ] },
+      { name: 'Phygital', sub: 'Games of the Future', events: [
+        { event: 'Montenegro Qualifiers', meta: 'Montenegro', result: 'champion' },
+        { event: 'Abu Dhabi', meta: 'United Arab Emirates', result: 'top4' },
+        { event: 'Montenegro Qualifiers 2026', meta: 'Road to Kazakhstan', result: 'champion' },
+      ] },
+    ],
+  },
+  {
+    id: 'owner-2', photo: '/uploads/owner-2.jpg', player: 'Player 02', name: 'Aco Nilovic', tag: 'S1LeX', game: 'CS2', hours: 10, color: COLORS.pink,
+    circuits: [
+      { name: 'Phygital', sub: 'Games of the Future', events: [
+        { event: 'Montenegro Qualifiers', meta: 'Montenegro', result: 'champion' },
+        { event: 'Abu Dhabi Qualifiers', meta: 'Road to Abu Dhabi', result: 'champion' },
+        { event: 'Abu Dhabi', meta: 'United Arab Emirates', result: 'top4' },
+      ] },
+    ],
+  },
 ];
 
-function OwnerCard({ o }) {
+function OwnerCard({ o, mobileOrder }) {
   const stat = { fontSize: 10, fontWeight: 600, letterSpacing: '.14em', textTransform: 'uppercase', color: 'rgba(243,242,242,.55)' };
   return (
-    <div style={{ flex: '1 1 360px', minWidth: 0 }}>
+    <div className="owner-slot" style={{ flex: '1 1 360px', minWidth: 0, '--m-order': mobileOrder }}>
       <div style={{ display: 'grid', gridTemplateColumns: 'clamp(120px,14vw,170px) minmax(0,1fr)', background: '#0f0e14', border: `2px solid ${o.color}`, boxShadow: `0 0 22px ${o.color}40` }}>
         <div className="owner-photo" style={{ position: 'relative', borderRight: `2px solid ${o.color}` }}>
           {o.photo
@@ -93,9 +136,77 @@ function OwnerCard({ o }) {
           </div>
           <div style={{ marginTop: 'auto', display: 'grid', gridTemplateColumns: '1fr 1fr', borderTop: RULE }}>
             <div style={{ padding: '10px 16px', borderRight: RULE }}><div style={stat}>Main game</div><div style={{ fontWeight: 800, fontSize: 15 }}>{o.game}</div></div>
-            <div style={{ padding: '10px 16px' }}><div style={stat}>Go-to seat</div><div style={{ fontWeight: 800, fontSize: 15 }}>{o.seat}</div></div>
+            <div style={{ padding: '10px 16px' }}><div style={stat}>Hours in {o.game}</div><div style={{ fontWeight: 800, fontSize: 15, color: o.color }}>{o.hours}K+</div></div>
           </div>
         </div>
+      </div>
+    </div>
+  );
+}
+
+const CIRCUITS = [
+  { name: 'IESF', sub: 'International', events: [
+    { event: 'World Championship', meta: 'Indonesia · 2022', result: 'intl' },
+    { event: 'European Championship', meta: 'Romania · 2022', result: 'intl' },
+  ] },
+  { name: 'RaiGamers', sub: 'Kosovo league', events: [
+    { event: 'Season 1', meta: 'Kosovo', result: 'top2' },
+    { event: 'Season 2', meta: 'Kosovo', result: 'top8' },
+  ] },
+  { name: 'Phygital', sub: 'Games of the Future', events: [
+    { event: 'Montenegro Qualifiers', meta: 'Montenegro', result: 'champion' },
+    { event: 'Abu Dhabi', meta: 'United Arab Emirates', result: 'top4' },
+    { event: 'Montenegro Qualifiers 2026', meta: 'Road to Kazakhstan', result: 'champion' },
+  ] },
+];
+
+const RESULTS = {
+  champion: { label: 'Champion', style: { background: COLORS.amber, color: '#0b0a0f', borderColor: COLORS.amber, boxShadow: `0 0 14px ${COLORS.amber}80` } },
+  top2: { label: 'Top 2', style: { color: COLORS.cyan, borderColor: COLORS.cyan } },
+  top4: { label: 'Top 4', style: { color: COLORS.cyan, borderColor: `${COLORS.cyan}80` } },
+  top8: { label: 'Top 8', style: { color: 'rgba(243,242,242,.75)', borderColor: 'rgba(243,242,242,.35)' } },
+  intl: { label: 'Competed', style: { color: COLORS.pink, borderColor: COLORS.pink } },
+};
+
+function TrophyCase({ o, mobileOrder }) {
+  const events = o.circuits.flatMap((c) => c.events);
+  const titles = events.filter((e) => e.result === 'champion').length;
+  return (
+    <div className={`owner-slot trophy-case${o.circuits.length === 1 ? ' is-single' : ''}`} style={{ '--tc': o.color, '--m-order': mobileOrder, '--circuits': o.circuits.length }}>
+      <div className="trophy-bar" style={{ background: o.color }}>
+        <span>{o.player} · Trophy case</span><span>{o.name}</span>
+      </div>
+      <div className="trophy-hours">
+        <div style={kicker('rgba(243,242,242,.6)')}>Hours in {o.game}</div>
+        <div className="trophy-hours-num">{o.hours}<span style={{ color: o.color }}>K+</span></div>
+        <div style={{ ...kicker('rgba(243,242,242,.75)'), display: 'flex', gap: 14 }}>
+          <span><span style={{ color: COLORS.amber }}>{titles}×</span> champion</span>
+          <span>{events.length} events</span>
+        </div>
+      </div>
+      <div className="trophy-circuits">
+        {o.circuits.map((c) => (
+          <div key={c.name} className="trophy-circuit">
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12, marginBottom: 6 }}>
+              <h3 style={{ fontSize: 22, lineHeight: 1, margin: 0 }}>{c.name}</h3>
+              <span style={kicker('rgba(243,242,242,.55)')}>{c.sub}</span>
+            </div>
+            <ul className="trophy-list">
+              {c.events.map((e) => {
+                const r = RESULTS[e.result];
+                return (
+                  <li key={e.event} className="trophy-row">
+                    <span className="trophy-chip" style={r.style}>{r.label}</span>
+                    <div style={{ minWidth: 0 }}>
+                      <div style={{ fontWeight: 800, fontSize: 15, lineHeight: 1.2 }}>{e.event}</div>
+                      <div style={{ fontSize: 12, color: 'rgba(243,242,242,.6)' }}>{e.meta}</div>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ))}
       </div>
     </div>
   );
@@ -107,9 +218,11 @@ export function Owners() {
       <div style={{ ...kicker(COLORS.amber), marginBottom: 10 }}>Player select</div>
       <h2 style={{ ...h2, marginBottom: 24 }}>Meet the owners</h2>
       <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 16 }}>
-        <OwnerCard o={OWNERS[0]} />
-        <div style={{ flex: '0 0 auto', fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 'clamp(28px,3vw,40px)', fontStyle: 'italic', color: 'transparent', WebkitTextStroke: `1.5px ${COLORS.amber}`, textShadow: '0 0 16px rgba(255,165,58,.6)' }}>VS</div>
-        <OwnerCard o={OWNERS[1]} />
+        <OwnerCard o={OWNERS[0]} mobileOrder={0} />
+        <div className="owner-slot" style={{ '--m-order': 2, flex: '0 0 auto', fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 'clamp(28px,3vw,40px)', fontStyle: 'italic', color: 'transparent', WebkitTextStroke: `1.5px ${COLORS.amber}`, textShadow: '0 0 16px rgba(255,165,58,.6)' }}>VS</div>
+        <OwnerCard o={OWNERS[1]} mobileOrder={3} />
+        <TrophyCase o={OWNERS[0]} mobileOrder={1} />
+        <TrophyCase o={OWNERS[1]} mobileOrder={4} />
       </div>
     </section>
   );

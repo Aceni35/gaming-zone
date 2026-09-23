@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { config } from './config';
-import { useStations } from './hooks/useStations';
 import { useNow } from './hooks/useNow';
 import { useViewport } from './hooks/useViewport';
 import { useRedisLogger } from './hooks/useRedisLogger';
@@ -10,7 +9,7 @@ import { Pricing, StationDetail } from './components/Sidebar';
 import { Footer, Gallery, Owners, StationTypes } from './components/Sections';
 
 const RULE = '2px solid rgba(243,242,242,.22)';
-const FILTERS = [['all', 'All'], ['free', 'Free now'], ['pc', 'Standard'], ['premium', 'Premium'], ['ps5', 'PS5']];
+const FILTERS = [['all', 'All'], ['free', 'Free now'], ['pc', 'PC'], ['premium', 'VIP'], ['ps5', 'PS5']];
 
 function agoLabel(ms) {
   const s = Math.floor(ms / 1000);
@@ -40,10 +39,8 @@ function ClosedBanner({ lastReceivedAt, now }) {
 }
 
 export default function App() {
-  // GET request on load, then every config.pollSeconds (60s by default).
-  const { stations, updatedAt, error } = useStations(config.apiUrl, config.pollSeconds);
-  // Log the raw Upstash Redis data. Interval in milliseconds: 60000 = 1 min.
-  const { lastReceivedAt, checked } = useRedisLogger(60000);
+  // Read the terminals from Upstash Redis on load, then every config.pollSeconds (60s by default).
+  const { stations, lastReceivedAt, checked, error } = useRedisLogger(config.pollSeconds * 1000);
   const now = useNow(1000);
   // Offline when nothing has arrived for longer than config.offlineAfterMinutes (or nothing ever).
   const offline = checked && (lastReceivedAt == null || now - lastReceivedAt > config.offlineAfterMinutes * 60000);
@@ -67,7 +64,7 @@ export default function App() {
           <div style={{ maxWidth: 720 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 12, fontWeight: 600, letterSpacing: '.14em', textTransform: 'uppercase', color: offline ? '#ec3013' : '#ff3d9a', marginBottom: 14 }}>
               <span className={`live-dot${offline ? ' is-offline' : ''}`} />
-              <span>{offline ? 'Offline · closed' : `Live floor · ${updatedLabel(updatedAt, now)}`}</span>
+              <span>{offline ? 'Offline · closed' : `Live floor · ${updatedLabel(lastReceivedAt, now)}`}</span>
             </div>
             <h1 style={{ fontSize: 'clamp(34px,4.5vw,60px)', lineHeight: 0.95, letterSpacing: '-.03em', margin: 0, textWrap: 'balance' }}>
               Check the floor before you walk in.

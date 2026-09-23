@@ -89,3 +89,59 @@ button:focus-visible, a:focus-visible { outline: 2px solid #3fd0ff; outline-offs
 }
 .image-slot:hover .slot-clear { opacity: 1; }
 .owner-photo { min-height: 160px; }
+
+/* Owner trophy cases: hours on the left and one column per circuit; stacks on smaller screens.
+   A single-circuit case lays its events out side by side instead. */
+.trophy-case {
+  flex: 1 1 100%; margin-top: 8px; min-width: 0;
+  display: grid; grid-template-columns: minmax(220px, 280px) minmax(0, 1fr);
+  background: #0f0e14; border: 2px solid var(--tc); box-shadow: 0 0 22px color-mix(in srgb, var(--tc) 25%, transparent);
+}
+.trophy-bar {
+  grid-column: 1 / -1; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  padding: 10px 16px; color: #0b0a0f; font-size: 12px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase;
+}
+.trophy-hours {
+  display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+  padding: 20px; border-right: 2px solid var(--tc);
+}
+.trophy-hours-num {
+  font-family: var(--font-heading); font-weight: 800; font-size: clamp(64px, 6.5vw, 92px);
+  line-height: .85; letter-spacing: -.04em; text-shadow: 0 0 24px color-mix(in srgb, var(--tc) 45%, transparent);
+}
+.trophy-circuits { display: grid; grid-template-columns: repeat(var(--circuits), minmax(0, 1fr)); gap: 2px; background: rgba(243, 242, 242, .22); }
+.trophy-circuit { background: #0f0e14; padding: 18px 20px; min-width: 0; }
+.trophy-row {
+  display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 12px; align-items: center;
+  padding: 10px 0; border-top: 1px solid rgba(243, 242, 242, .12);
+}
+.trophy-list { list-style: none; margin: 0; padding: 0; }
+.trophy-row:first-child { border-top: 0; }
+.is-single .trophy-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); column-gap: 24px; }
+.is-single .trophy-row { border-top: 0; }
+.trophy-chip {
+  display: block; padding: 6px 0; text-align: center; border: 2px solid;
+  font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase;
+}
+
+@media (max-width: 1100px) {
+  .trophy-case { grid-template-columns: minmax(0, 1fr); }
+  .trophy-hours {
+    flex-direction: row; flex-wrap: wrap; align-items: flex-end; justify-content: space-between;
+    border-right: 0; border-bottom: 2px solid var(--tc);
+  }
+  .trophy-hours-num { order: -1; }
+}
+/* Once the owner cards stack, each trophy case moves up under its owner's card */
+@media (max-width: 880px) {
+  .owner-slot { order: var(--m-order); }
+  .trophy-case { margin-top: 0; }
+}
+@media (max-width: 720px) {
+  .trophy-bar span:last-child { display: none; }
+  .is-single .trophy-list { display: block; }
+  .is-single .trophy-row + .trophy-row { border-top: 1px solid rgba(243, 242, 242, .12); }
+  .trophy-circuits { grid-template-columns: minmax(0, 1fr); }
+  .trophy-hours-num { font-size: 64px; }
+  .trophy-circuit { padding: 16px; }
+}

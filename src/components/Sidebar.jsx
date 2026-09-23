@@ -23,7 +23,7 @@ export function StationDetail({ station, now, compact, longMs, error, offline })
       <>
         <div style={{ padding: 20, borderBottom: RULE }}>
           <div style={{ ...label, color: ti.color }}>{ti.one}</div>
-          <div style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 48, lineHeight: 1, letterSpacing: '-.02em' }}>{station.id}</div>
+          <div style={{ fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 48, lineHeight: 1, letterSpacing: '-.02em' }}>{station.label}</div>
         </div>
         <div style={{ padding: 20, borderBottom: RULE }}>
           <div style={label}>{station.occupied ? 'In use for' : 'Status'}</div>
@@ -38,7 +38,7 @@ export function StationDetail({ station, now, compact, longMs, error, offline })
         </div>
         <div style={{ padding: 20 }}>
           <div style={label}>Setup</div>
-          <div style={{ fontSize: 15, lineHeight: 1.5 }}>{ti.specs}</div>
+          <div style={{ fontSize: 15, lineHeight: 1.5 }}>{station.specs}</div>
         </div>
       </>
     );
@@ -64,9 +64,10 @@ export function StationDetail({ station, now, compact, longMs, error, offline })
 }
 
 const PRICES = [
-  { name: 'Standard PC', sub: '15 stations', price: '3€', color: COLORS.cyan },
-  { name: 'Premium PC', sub: '5 stations', price: '4€', color: COLORS.amber },
-  { name: 'PS5', sub: 'FIFA · UFC · more', price: '5€', color: COLORS.pink },
+  { name: 'PC', sub: '15 stations', price: '2,5€', color: COLORS.cyan },
+  { name: 'VIP', sub: '5 stations', price: '3€', color: COLORS.amber },
+  { name: 'PS5 · 2 players', sub: 'FIFA · UFC · more', price: '3€', color: COLORS.pink },
+  { name: 'PS5 · 4 players', sub: 'FIFA · UFC · more', price: '5€', color: COLORS.pink },
 ];
 
 export function Pricing() {
