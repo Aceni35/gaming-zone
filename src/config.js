@@ -7,4 +7,6 @@ export const config = {
   // Show the site as offline / closed when no data has arrived for this many minutes.
   offlineAfterMinutes: 3,
   neonGlow: true,
+  // Numbers people can call to reserve a station.
+  phones: ['+38269454055', '+38269633263'],
 };

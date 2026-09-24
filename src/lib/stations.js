@@ -82,3 +82,10 @@ export function parseTerminals(data, receivedAt) {
   stations.filter((s) => s.type === 'ps5').forEach((s, i) => { s.pos = PS_SPOTS[i]; s.label = `PS-${i + 1}`; });
   return stations.filter((s) => s.pos);
 }
+
+/** Every station on the floor, all free — shown (as offline) when Redis has no terminals. */
+export const FLOOR_STATIONS = parseTerminals([
+  ...Array.from({ length: 15 }, (_, i) => ({ name: `PC-${i + 1}` })),
+  ...Array.from({ length: 5 }, (_, i) => ({ name: `VIP-${i + 1}` })),
+  ...PS_ORDER.map((name) => ({ name })),
+], 0);

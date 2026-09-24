@@ -63,6 +63,11 @@ export function StationDetail({ station, now, compact, longMs, error, offline })
   );
 }
 
+/** +38269454055 → +382 69 454 055 */
+export function formatPhone(phone) {
+  return phone.replace(/^(\+382)(\d{2})(\d{3})(\d+)$/, '$1 $2 $3 $4');
+}
+
 const PRICES = [
   { name: 'PC', sub: '15 stations', price: '2,5€', color: COLORS.cyan },
   { name: 'VIP', sub: '5 stations', price: '3€', color: COLORS.amber },
@@ -92,7 +97,7 @@ export function Pricing() {
       ))}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap', padding: '12px 16px', background: COLORS.pink, color: '#0b0a0f', fontSize: 11, fontWeight: 800, letterSpacing: '.08em', textTransform: 'uppercase' }}>
         <span style={{ whiteSpace: 'nowrap' }}>Pay at the front desk</span>
-        <span style={{ whiteSpace: 'nowrap' }}>No booking</span>
+        <span style={{ whiteSpace: 'nowrap' }}>Call to reserve</span>
       </div>
     </div>
   );

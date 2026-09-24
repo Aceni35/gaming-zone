@@ -2,10 +2,11 @@ import { useState } from 'react';
 import { config } from './config';
 import { useNow } from './hooks/useNow';
 import { useViewport } from './hooks/useViewport';
-import { useRedisLogger } from './hooks/useRedisLogger';
+import { useTerminals } from './hooks/useTerminals';
+import { FLOOR_STATIONS } from './lib/stations';
 import Header from './components/Header';
 import FloorMap, { Legend, Zones } from './components/FloorMap';
-import { Pricing, StationDetail } from './components/Sidebar';
+import { Pricing, StationDetail, formatPhone } from './components/Sidebar';
 import { Footer, Gallery, Owners, StationTypes } from './components/Sections';
 
 const RULE = '2px solid rgba(243,242,242,.22)';
@@ -40,10 +41,12 @@ function ClosedBanner({ lastReceivedAt, now }) {
 
 export default function App() {
   // Read the terminals from Upstash Redis on load, then every config.pollSeconds (60s by default).
-  const { stations, lastReceivedAt, checked, error } = useRedisLogger(config.pollSeconds * 1000);
+  const { stations: liveStations, lastReceivedAt, checked, error } = useTerminals(config.pollSeconds * 1000);
   const now = useNow(1000);
   // Offline when nothing has arrived for longer than config.offlineAfterMinutes (or nothing ever).
   const offline = checked && (lastReceivedAt == null || now - lastReceivedAt > config.offlineAfterMinutes * 60000);
+  // With no terminals from Redis, keep the full floor on screen with every station marked offline.
+  const stations = liveStations ?? (offline ? FLOOR_STATIONS : null);
   const { narrow, compact } = useViewport();
   const [filter, setFilter] = useState('all');
   const [selected, setSelected] = useState(null);
@@ -69,6 +72,12 @@ export default function App() {
             <h1 style={{ fontSize: 'clamp(34px,4.5vw,60px)', lineHeight: 0.95, letterSpacing: '-.03em', margin: 0, textWrap: 'balance' }}>
               Check the floor before you walk in.
             </h1>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px 16px', flexWrap: 'wrap', marginTop: 14, fontSize: 13, fontWeight: 600, letterSpacing: '.1em', textTransform: 'uppercase' }}>
+              <span style={{ color: 'rgba(243,242,242,.6)' }}>Call to reserve</span>
+              {config.phones.map((phone) => (
+                <a key={phone} href={`tel:${phone}`} style={{ color: '#3fd0ff', whiteSpace: 'nowrap', letterSpacing: '.04em' }}>{formatPhone(phone)}</a>
+              ))}
+            </div>
           </div>
           <div className="filter-bar">
             {FILTERS.map(([key, label]) => (
@@ -113,7 +122,7 @@ export default function App() {
       <StationTypes />
       <Gallery narrow={narrow} instaHandle={instaHandle} instaUrl={instaUrl} />
       <Owners />
-      <Footer instaHandle={instaHandle} instaUrl={instaUrl} pollLabel={pollLabel} />
+      <Footer instaHandle={instaHandle} instaUrl={instaUrl} pollLabel={pollLabel} phones={config.phones} />
     </div>
   );
 }

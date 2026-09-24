@@ -1,4 +1,5 @@
 import { COLORS, SPECS } from '../lib/stations';
+import { formatPhone } from './Sidebar';
 import ImageSlot from './ImageSlot';
 
 const RULE = '2px solid rgba(243,242,242,.22)';
@@ -102,6 +103,11 @@ const OWNERS = [
         { event: 'Abu Dhabi', meta: 'United Arab Emirates', result: 'top4' },
         { event: 'Montenegro Qualifiers 2026', meta: 'Road to Kazakhstan', result: 'champion' },
       ] },
+      { name: 'Escape Gaming', sub: 'Tournaments', events: [
+        { event: 'Summer Tournament', meta: 'Escape Gaming', result: 'champion' },
+        { event: 'Winter Tournament', meta: 'Escape Gaming', result: 'champion' },
+        { event: 'Winter MVP', meta: 'Escape Gaming', result: 'mvp' },
+      ] },
     ],
   },
   {
@@ -111,6 +117,10 @@ const OWNERS = [
         { event: 'Montenegro Qualifiers', meta: 'Montenegro', result: 'champion' },
         { event: 'Abu Dhabi Qualifiers', meta: 'Road to Abu Dhabi', result: 'champion' },
         { event: 'Abu Dhabi', meta: 'United Arab Emirates', result: 'top4' },
+      ] },
+      { name: 'Escape Gaming', sub: 'Tournaments', events: [
+        { event: 'Summer Tournament', meta: 'Escape Gaming', result: 'champion' },
+        { event: 'Winter Tournament', meta: 'Escape Gaming', result: 'champion' },
       ] },
     ],
   },
@@ -162,6 +172,7 @@ const CIRCUITS = [
 
 const RESULTS = {
   champion: { label: 'Champion', style: { background: COLORS.amber, color: '#0b0a0f', borderColor: COLORS.amber, boxShadow: `0 0 14px ${COLORS.amber}80` } },
+  mvp: { label: 'MVP', style: { color: COLORS.amber, borderColor: COLORS.amber, boxShadow: `0 0 14px ${COLORS.amber}50` } },
   top2: { label: 'Top 2', style: { color: COLORS.cyan, borderColor: COLORS.cyan } },
   top4: { label: 'Top 4', style: { color: COLORS.cyan, borderColor: `${COLORS.cyan}80` } },
   top8: { label: 'Top 8', style: { color: 'rgba(243,242,242,.75)', borderColor: 'rgba(243,242,242,.35)' } },
@@ -228,11 +239,14 @@ export function Owners() {
   );
 }
 
-export function Footer({ instaHandle, instaUrl, pollLabel }) {
+export function Footer({ instaHandle, instaUrl, pollLabel, phones }) {
   return (
     <footer style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 16, flexWrap: 'wrap', padding: '20px clamp(16px,4vw,32px)', fontSize: 12, fontWeight: 600, letterSpacing: '.12em', textTransform: 'uppercase', color: 'rgba(243,242,242,.55)' }}>
       <span>Gaming Zone</span>
       <a href={instaUrl} target="_blank" rel="noopener noreferrer">Instagram {instaHandle}</a>
+      <span style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
+        {phones.map((phone) => <a key={phone} href={`tel:${phone}`}>{formatPhone(phone)}</a>)}
+      </span>
       <span>Map refreshes every {pollLabel}</span>
     </footer>
   );

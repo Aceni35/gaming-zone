@@ -7,12 +7,11 @@ const KEY = import.meta.env.VITE_REDIS_KEY || 'pancafe:terminals';
 
 /**
  * Reads the terminals key from Upstash Redis every `intervalMs` and logs it to the console.
- * Returns the latest data, the floor stations parsed from it, when it was last received
+ * Returns the floor stations parsed from it, when it was last received
  * (its `sentAt`, or the fetch time if it has none), whether the first read has finished
  * and whether the last read failed (the last known stations are kept).
  */
-export function useRedisLogger(intervalMs = 60000) {
-  const [data, setData] = useState(null);
+export function useTerminals(intervalMs = 60000) {
   const [lastReceivedAt, setLastReceivedAt] = useState(null);
   const [checked, setChecked] = useState(false);
   const [stations, setStations] = useState(null);
@@ -46,7 +45,6 @@ export function useRedisLogger(intervalMs = 60000) {
 
         const sentAt = Date.parse(parsed?.sentAt);
         const receivedAt = Number.isNaN(sentAt) ? Date.now() : sentAt;
-        setData(parsed);
         setStations(parseTerminals(parsed, receivedAt));
         setLastReceivedAt(receivedAt);
         setError(false);
@@ -68,5 +66,5 @@ export function useRedisLogger(intervalMs = 60000) {
     };
   }, [intervalMs]);
 
-  return { data, stations, lastReceivedAt, checked, error };
+  return { stations, lastReceivedAt, checked, error };
 }
