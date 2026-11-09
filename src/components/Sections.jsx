@@ -111,7 +111,7 @@ const OWNERS = [
     ],
   },
   {
-    id: 'owner-2', photo: '/uploads/owner-2.jpg', player: 'Player 02', name: 'Aco Nilovic', tag: 'S1LeX', game: 'CS2', hours: 10, color: COLORS.pink,
+    id: 'owner-2', photo: '/uploads/owner-2.jpg', player: 'Player 02', name: 'Aco Nilovic', tag: 'S1LeX', game: 'CS2', hours: 8, color: COLORS.pink,
     circuits: [
       { name: 'Phygital', sub: 'Games of the Future', events: [
         { event: 'Montenegro Qualifiers', meta: 'Montenegro', result: 'champion' },
