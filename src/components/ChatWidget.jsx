@@ -55,6 +55,34 @@ export default function ChatWidget({ night = false }) {
   const staff = useOnlineStaff();
   const online = staff ? staff.length > 0 : null;
   const panel = useAnimatedPresence(open, 260);
+  const panelRef = useRef(null);
+
+  // iPhone keyboard: Safari slides the page up instead of shrinking it, which pushed the
+  // chat header and messages off screen. Pin the full-screen chat to the part of the
+  // screen that is actually visible above the keyboard.
+  useEffect(() => {
+    const vv = window.visualViewport;
+    const el = panelRef.current;
+    if (!panel.mounted || !vv || !el) return undefined;
+    const phone = window.matchMedia('(max-width: 560px)');
+    let frame = 0;
+    const update = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        if (!phone.matches) { el.style.removeProperty('--vvh'); el.style.removeProperty('--vvtop'); return; }
+        el.style.setProperty('--vvh', `${Math.round(vv.height)}px`);
+        el.style.setProperty('--vvtop', `${Math.round(vv.offsetTop)}px`);
+      });
+    };
+    update();
+    vv.addEventListener('resize', update);
+    vv.addEventListener('scroll', update);
+    return () => {
+      cancelAnimationFrame(frame);
+      vv.removeEventListener('resize', update);
+      vv.removeEventListener('scroll', update);
+    };
+  }, [panel.mounted]);
 
   // A returning visitor keeps their anonymous session, so pick up their latest chat.
   useEffect(() => {
@@ -122,7 +150,7 @@ export default function ChatWidget({ night = false }) {
   return (
     <div className={`gzchat${online ? ' is-online' : ''}`}>
       {panel.mounted && (
-        <div className={`gzchat-panel${panel.shown ? ' is-open' : ''}${chat ? '' : ' is-compact'}`} role="dialog" aria-label="Chat with Gaming Zone">
+        <div ref={panelRef} className={`gzchat-panel${panel.shown ? ' is-open' : ''}${chat ? '' : ' is-compact'}`} role="dialog" aria-label="Chat with Gaming Zone">
           <div className="gzchat-head">
             <div className="gzchat-avatars" aria-hidden="true">
               {(staff?.length ? staff.slice(0, 2) : ['GZ']).map((n) => <span key={n} className="gzchat-avatar">{n === 'GZ' ? n : initials(n)}</span>)}
@@ -221,7 +249,7 @@ function IntroForm({ onStarted, staff, night }) {
       </div>
       <label className="gzchat-field">
         <span>Your name</span>
-        <input value={name} onChange={(e) => setName(e.target.value)} maxLength={60} autoComplete="name" autoFocus required placeholder="Marko" />
+        <input value={name} onChange={(e) => setName(e.target.value)} maxLength={60} autoComplete="name" required placeholder="Marko" />
       </label>
       <label className="gzchat-field">
         <span>Phone</span>
@@ -246,11 +274,20 @@ function Conversation({ chat, messages, setMessages, online, onGone }) {
   const listRef = useRef(null);
   const inputRef = useRef(null);
 
-  useEffect(() => { inputRef.current?.focus(); }, []);
+  // Focus the message box on computers only: on phones it would pop the keyboard straight away.
+  useEffect(() => { if (window.matchMedia('(hover: hover)').matches) inputRef.current?.focus(); }, []);
   useEffect(() => {
     const el = listRef.current;
     if (el) el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
   }, [messages.length]);
+  // When the keyboard opens or closes, keep the newest messages in view.
+  useEffect(() => {
+    const vv = window.visualViewport;
+    if (!vv) return undefined;
+    const keepBottom = () => { const el = listRef.current; if (el) el.scrollTop = el.scrollHeight; };
+    vv.addEventListener('resize', keepBottom);
+    return () => vv.removeEventListener('resize', keepBottom);
+  }, []);
 
   const send = async (e) => {
     e?.preventDefault();
