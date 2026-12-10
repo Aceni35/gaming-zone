@@ -158,6 +158,9 @@ export default function ChatWidget({ night = false }) {
 
   return (
     <div className={`gzchat${online ? ' is-online' : ''}`}>
+      {/* Phones: solid backdrop behind the full-screen chat, so the page never shows
+          through Safari's see-through keyboard bars */}
+      {panel.mounted && <div className={`gzchat-backdrop${panel.shown ? ' is-open' : ''}`} aria-hidden="true" />}
       {panel.mounted && (
         <div ref={panelRef} className={`gzchat-panel${panel.shown ? ' is-open' : ''}${chat ? '' : ' is-compact'}`} role="dialog" aria-label="Chat with Gaming Zone">
           <div className="gzchat-head">

@@ -130,6 +130,14 @@
 @keyframes gzc-ring { 0% { opacity: .9; transform: scale(1); } 100% { opacity: 0; transform: scale(2.2); } }
 @keyframes gzc-spin { to { transform: rotate(360deg); } }
 
+/* Phone-only backdrop behind the full-screen chat (taller than the screen, so it also
+   sits behind Safari's keyboard bars and toolbar) */
+.gzchat-backdrop {
+  display: none; position: fixed; left: 0; right: 0; top: -50vh; height: 200vh; z-index: 1;
+  background: #0b0a0f; opacity: 0; pointer-events: none; transition: opacity .22s var(--ease-out);
+}
+.gzchat-backdrop.is-open { opacity: 1; pointer-events: auto; }
+
 @media (max-width: 560px) {
   .gzchat-launch { padding: 6px; }
   .gzchat-launch-text { display: none; }
@@ -148,7 +156,8 @@
   .gzchat-list { overscroll-behavior: contain; }
   /* Solid cover all around the full-screen chat, so the page never shows through while
      Safari moves things for the keyboard (the panel can lag a frame behind). */
-  .gzchat-panel.is-open { transform: none; box-shadow: 0 0 0 100vmax #0b0a0f; }
+  .gzchat-panel.is-open { transform: none; }
+  .gzchat-backdrop { display: block; }
   /* Full screen on phones: keep the form centred instead of leaving a gap below it */
   .gzchat-panel.is-compact { height: 100%; height: var(--vvh, 100dvh); max-height: none; }
   .gzchat-panel.is-compact .gzchat-form { flex: 1; justify-content: center; }
