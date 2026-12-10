@@ -65,22 +65,31 @@ export default function ChatWidget({ night = false }) {
     const el = panelRef.current;
     if (!panel.mounted || !vv || !el) return undefined;
     const phone = window.matchMedia('(max-width: 560px)');
-    let frame = 0;
+    // Applied immediately (not on the next frame) so the panel moves together with Safari.
     const update = () => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => {
-        if (!phone.matches) { el.style.removeProperty('--vvh'); el.style.removeProperty('--vvtop'); return; }
-        el.style.setProperty('--vvh', `${Math.round(vv.height)}px`);
-        el.style.setProperty('--vvtop', `${Math.round(vv.offsetTop)}px`);
-      });
+      if (!phone.matches) { el.style.removeProperty('--vvh'); el.style.removeProperty('--vvtop'); return; }
+      el.style.setProperty('--vvh', `${Math.round(vv.height)}px`);
+      el.style.setProperty('--vvtop', `${Math.round(vv.offsetTop)}px`);
     };
+    // While a field is focused Safari animates the keyboard; follow it frame by frame.
+    let frame = 0;
+    const follow = (until) => {
+      cancelAnimationFrame(frame);
+      const tick = () => { update(); if (performance.now() < until) frame = requestAnimationFrame(tick); };
+      tick();
+    };
+    const onFocus = () => follow(performance.now() + 700);
     update();
     vv.addEventListener('resize', update);
     vv.addEventListener('scroll', update);
+    el.addEventListener('focusin', onFocus);
+    el.addEventListener('focusout', onFocus);
     return () => {
       cancelAnimationFrame(frame);
       vv.removeEventListener('resize', update);
       vv.removeEventListener('scroll', update);
+      el.removeEventListener('focusin', onFocus);
+      el.removeEventListener('focusout', onFocus);
     };
   }, [panel.mounted]);
 

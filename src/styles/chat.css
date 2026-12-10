@@ -146,7 +146,9 @@
   }
   .gzchat-head, .gzchat-compose { flex: none; }
   .gzchat-list { overscroll-behavior: contain; }
-  .gzchat-panel.is-open { transform: none; }
+  /* Solid cover all around the full-screen chat, so the page never shows through while
+     Safari moves things for the keyboard (the panel can lag a frame behind). */
+  .gzchat-panel.is-open { transform: none; box-shadow: 0 0 0 100vmax #0b0a0f; }
   /* Full screen on phones: keep the form centred instead of leaving a gap below it */
   .gzchat-panel.is-compact { height: 100%; height: var(--vvh, 100dvh); max-height: none; }
   .gzchat-panel.is-compact .gzchat-form { flex: 1; justify-content: center; }
