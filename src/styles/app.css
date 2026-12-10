@@ -145,3 +145,35 @@ button:focus-visible, a:focus-visible { outline: 2px solid #3fd0ff; outline-offs
   .trophy-hours-num { font-size: 64px; }
   .trophy-circuit { padding: 16px; }
 }
+
+/* "Chat with us" buttons (open the chat panel) */
+.cta-chat {
+  display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; cursor: pointer; white-space: nowrap;
+  border: 2px solid #ff3d9a; background: #ff3d9a; color: #0b0a0f; box-shadow: 0 0 18px rgba(255, 61, 154, .35);
+  font: 800 12px/1 var(--font-heading); letter-spacing: .1em; text-transform: uppercase;
+  transition: background-color .2s, box-shadow .25s, transform .25s var(--ease-spring);
+}
+.cta-chat:hover { background: #ff5aab; box-shadow: 0 0 26px rgba(255, 61, 154, .6); transform: translateY(-1px); }
+.cta-chat.is-dark { padding: 7px 10px; border-color: #0b0a0f; background: #0b0a0f; color: #f3f2f2; box-shadow: none; font-size: 11px; }
+.cta-chat.is-dark:hover { background: #1d1b26; color: #ff3d9a; box-shadow: none; }
+.cta-chat.is-small { padding: 7px 11px; font-size: 11px; box-shadow: none; }
+
+/* Reserve line under the main heading: chat first, then the phone numbers */
+.reserve { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 18px; margin-top: 16px; }
+.reserve-call { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; }
+.reserve-label { color: rgba(243, 242, 242, .6); }
+.reserve-phone { color: #3fd0ff; white-space: nowrap; letter-spacing: .04em; }
+
+@media (max-width: 560px) {
+  /* Phones: one full-width chat button, then the two numbers as equal tap targets */
+  .reserve { flex-direction: column; align-items: stretch; gap: 10px; }
+  .reserve-chat { justify-content: center; min-height: 48px; font-size: 13px; }
+  .reserve-call { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .reserve-label { grid-column: 1 / -1; text-align: center; font-size: 11px; letter-spacing: .14em; }
+  .reserve-phone {
+    display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 6px;
+    border: 1px solid rgba(63, 208, 255, .35); background: rgba(63, 208, 255, .06); font-size: 13px; letter-spacing: .02em;
+  }
+  .reserve-phone:hover { border-color: #3fd0ff; color: #3fd0ff; }
+  .price-cta-bar .cta-chat { flex: 1 1 100%; justify-content: center; min-height: 42px; }
+}

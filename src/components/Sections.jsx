@@ -1,6 +1,7 @@
 import { COLORS, SPECS } from '../lib/stations';
 import { formatPhone } from './Sidebar';
 import ImageSlot from './ImageSlot';
+import ChatButton from './ChatButton';
 
 const RULE = '2px solid rgba(243,242,242,.22)';
 const GRID_BG = 'rgba(243,242,242,.22)';
@@ -239,12 +240,13 @@ export function Owners() {
   );
 }
 
-export function Footer({ instaHandle, instaUrl, pollLabel, phones }) {
+export function Footer({ instaHandle, instaUrl, pollLabel, phones, chat = false }) {
   return (
     <footer style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 16, flexWrap: 'wrap', padding: '20px clamp(16px,4vw,32px)', fontSize: 12, fontWeight: 600, letterSpacing: '.12em', textTransform: 'uppercase', color: 'rgba(243,242,242,.55)' }}>
       <span>Gaming Zone</span>
       <a href={instaUrl} target="_blank" rel="noopener noreferrer">Instagram {instaHandle}</a>
-      <span style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
+      <span style={{ display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
+        {chat && <ChatButton label="Chat with us" className="is-small" />}
         {phones.map((phone) => <a key={phone} href={`tel:${phone}`}>{formatPhone(phone)}</a>)}
       </span>
       <span>Map refreshes every {pollLabel}</span>

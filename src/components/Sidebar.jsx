@@ -1,4 +1,6 @@
 import { COLORS, TYPE_INFO, elapsed, formatDuration } from '../lib/stations';
+import ChatButton from './ChatButton';
+import { supabaseConfigured } from '../lib/supabase';
 
 const RULE = '2px solid rgba(243,242,242,.22)';
 const label = { fontSize: 12, fontWeight: 600, letterSpacing: '.14em', textTransform: 'uppercase', color: 'rgba(243,242,242,.6)', marginBottom: 6 };
@@ -95,9 +97,11 @@ export function Pricing() {
           <div style={{ padding: '14px 8px', fontFamily: 'var(--font-heading)', fontWeight: 800, fontSize: 22, lineHeight: 1, color: p.color }}>{p.price}</div>
         </div>
       ))}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap', padding: '12px 16px', background: COLORS.pink, color: '#0b0a0f', fontSize: 11, fontWeight: 800, letterSpacing: '.08em', textTransform: 'uppercase' }}>
+      <div className="price-cta-bar" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap', padding: '12px 16px', background: COLORS.pink, color: '#0b0a0f', fontSize: 11, fontWeight: 800, letterSpacing: '.08em', textTransform: 'uppercase' }}>
         <span style={{ whiteSpace: 'nowrap' }}>Pay at the front desk</span>
-        <span style={{ whiteSpace: 'nowrap' }}>Call to reserve</span>
+        {supabaseConfigured
+          ? <ChatButton label="Chat or call to reserve" variant="dark" />
+          : <span style={{ whiteSpace: 'nowrap' }}>Call to reserve</span>}
       </div>
     </div>
   );

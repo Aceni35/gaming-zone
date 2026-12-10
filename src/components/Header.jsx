@@ -1,6 +1,6 @@
 import InstagramIcon from './InstagramIcon';
 
-export default function Header({ instaHandle, instaUrl }) {
+export default function Header({ instaHandle, instaUrl, hasNews }) {
   return (
     <header className="site-header">
       <div className="site-brand">
@@ -9,6 +9,7 @@ export default function Header({ instaHandle, instaUrl }) {
       </div>
       <nav className="site-nav">
         <a href="#map">Live map</a>
+        {hasNews && <a href="#news">News</a>}
         <a href="#photos">Photos</a>
         <a href="#owners">Owners</a>
       </nav>
