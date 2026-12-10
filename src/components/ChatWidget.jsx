@@ -315,7 +315,7 @@ function Conversation({ chat, messages, setMessages, online, onGone }) {
       console.error('[chat] send failed', sendError);
       // The chat was deleted (30-day cleanup or by staff): start again.
       if (sendError.code === '23503' || sendError.code === '42501') return onGone();
-      return setError(isRateLimit(sendError) ? "You're sending messages too fast. Please wait a minute." : 'Message not sent. Please try again.');
+      return setError(isRateLimit(sendError) ? "You're sending messages very fast. Please wait a moment and try again." : 'Message not sent. Please try again.');
     }
     setMessages((prev) => mergeMessages(prev, [data]));
     setText('');

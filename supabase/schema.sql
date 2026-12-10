@@ -96,7 +96,7 @@ create policy "messages: visitor or staff sends" on public.messages
 -- ─────────────────────────────────────────────────────────────
 -- Spam limits (enforced by the database, so they can't be skipped)
 --   · a visitor can start at most 3 chats per 24 hours
---   · at most 8 messages per minute and 60 per hour in one chat
+--   · at most 20 messages per minute and 150 per hour in one chat
 --   · messages are capped at 1000 characters (see the check above)
 -- Supabase also limits anonymous sign-ins per IP address (Authentication → Rate Limits).
 -- ─────────────────────────────────────────────────────────────
@@ -132,9 +132,9 @@ begin
   end if;
   if new.sender = 'visitor' then
     if (select count(*) from public.messages
-        where chat_id = new.chat_id and sender = 'visitor' and created_at > now() - interval '1 minute') >= 8
+        where chat_id = new.chat_id and sender = 'visitor' and created_at > now() - interval '1 minute') >= 20
     or (select count(*) from public.messages
-        where chat_id = new.chat_id and sender = 'visitor' and created_at > now() - interval '1 hour') >= 60 then
+        where chat_id = new.chat_id and sender = 'visitor' and created_at > now() - interval '1 hour') >= 150 then
       raise exception 'rate_limit: too many messages' using errcode = 'P0001';
     end if;
   end if;
