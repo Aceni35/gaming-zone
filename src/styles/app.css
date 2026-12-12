@@ -72,6 +72,13 @@ button:focus-visible, a:focus-visible { outline: 2px solid #3fd0ff; outline-offs
 
 .insta-cta:hover { background: #ff5aab !important; color: #0b0a0f !important; }
 
+.more-photos-btn:hover { background: #15131c !important; border-color: #3fd0ff !important; }
+.more-photos-stack { display: flex; align-items: center; flex: none; }
+.more-photos-stack img { width: 34px; height: 34px; object-fit: cover; border: 2px solid #0b0a0f; margin-left: -10px; transition: transform .25s var(--ease-spring, ease); }
+.more-photos-stack img:first-child { margin-left: 0; }
+.more-photos-btn:hover .more-photos-stack img:nth-child(1) { transform: translateX(-4px) rotate(-4deg); }
+.more-photos-btn:hover .more-photos-stack img:nth-child(3) { transform: translateX(4px) rotate(4deg); }
+
 /* Image slot */
 .image-slot {
   position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;

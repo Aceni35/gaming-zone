@@ -1,7 +1,9 @@
+import { useState } from 'react';
 import { COLORS, SPECS } from '../lib/stations';
 import { formatPhone } from './Sidebar';
 import ImageSlot from './ImageSlot';
 import ChatButton from './ChatButton';
+import PhotoViewer from './PhotoViewer';
 
 const RULE = '2px solid rgba(243,242,242,.22)';
 const GRID_BG = 'rgba(243,242,242,.22)';
@@ -45,12 +47,33 @@ export function StationTypes() {
 
 const PHOTOS = [
   // `position` picks which part of the photo stays visible when it's cropped to fit.
-  { id: 'photo-1', src: '/uploads/interior-1.jpg', position: '50% 62%', n: '01', label: 'Main floor', placeholder: 'Drop a wide shot of the room', color: COLORS.cyan },
-  { id: 'photo-2', src: '/uploads/interior-3.jpg', position: '60% 55%', n: '02', label: 'PC row', placeholder: 'Drop a photo', color: COLORS.amber },
-  { id: 'photo-3', src: '/uploads/interior-2.jpg', position: '50% 45%', n: '03', label: 'Setup', placeholder: 'Drop a tall photo', color: COLORS.cyan },
+  { id: 'photo-1', src: '/uploads/gallery-01.jpg', position: '50% 58%', n: '01', label: 'Main floor', placeholder: 'Drop a wide shot of the room', color: COLORS.cyan },
+  { id: 'photo-2', src: '/uploads/gallery-02.jpg', position: '50% 50%', n: '02', label: 'PC-11 – PC-15', placeholder: 'Drop a photo', color: COLORS.amber },
+  { id: 'photo-3', src: '/uploads/gallery-03.jpg', position: '50% 62%', n: '03', label: 'Setup', placeholder: 'Drop a tall photo', color: COLORS.cyan },
 ];
 
+// Only in the full-screen viewer ("View more"); the 3 above are shown on the page.
+const MORE_PHOTOS = [
+  { src: '/uploads/gallery-04.jpg', label: 'The arena', color: COLORS.pink },
+  { src: '/uploads/gallery-05.jpg', label: 'PS corner', color: COLORS.cyan },
+  { src: '/uploads/gallery-06.jpg', label: 'PC rows', color: COLORS.amber },
+  { src: '/uploads/gallery-07.jpg', label: 'Main floor', color: COLORS.pink },
+  { src: '/uploads/gallery-08.jpg', label: 'Night shift', color: COLORS.cyan },
+  { src: '/uploads/gallery-09.jpg', label: 'Front desk', color: COLORS.amber },
+];
+
+const ALL_PHOTOS = [...PHOTOS, ...MORE_PHOTOS];
+
+function PhotoLabel({ n, label, color }) {
+  return (
+    <div style={{ position: 'absolute', left: 0, bottom: 0, display: 'flex', alignItems: 'center', gap: 8, padding: '6px 10px', background: '#0b0a0f', pointerEvents: 'none', fontSize: 11, fontWeight: 600, letterSpacing: '.14em', textTransform: 'uppercase', zIndex: 1 }}>
+      <span style={{ color }}>{n}</span><span>{label}</span>
+    </div>
+  );
+}
+
 export function Gallery({ narrow, instaHandle, instaUrl }) {
+  const [viewer, setViewer] = useState(null); // index of the photo open in the viewer
   const pg = narrow
     ? { cols: 'repeat(2,minmax(0,1fr))', rows: '180px 130px auto', areas: ['1 / 1 / 2 / 3', '2 / 1 / 3 / 2', '2 / 2 / 3 / 3'], cta: '3 / 1 / 4 / 3' }
     : { cols: 'repeat(4,minmax(0,1fr))', rows: 'clamp(150px,17vw,240px) auto', areas: ['1 / 1 / 2 / 3', '1 / 3 / 2 / 4', '1 / 4 / 2 / 5'], cta: '2 / 1 / 3 / 5' };
@@ -65,14 +88,10 @@ export function Gallery({ narrow, instaHandle, instaUrl }) {
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: pg.cols, gridTemplateRows: pg.rows, gap: 2, background: GRID_BG, border: RULE }}>
         {PHOTOS.map((p, i) => (
-          <div key={p.id} className="photo-cell" style={{ position: 'relative', gridArea: pg.areas[i], background: '#0f0e14', outline: '2px solid transparent', outlineOffset: -2, '--hover-color': p.color, '--hover-glow': `${p.color}66` }}>
-            {p.src
-              ? <img src={p.src} alt={p.label} loading="lazy" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: p.position }} />
-              : <ImageSlot id={p.id} placeholder={p.placeholder} />}
-            <div style={{ position: 'absolute', left: 0, bottom: 0, display: 'flex', alignItems: 'center', gap: 8, padding: '6px 10px', background: '#0b0a0f', pointerEvents: 'none', fontSize: 11, fontWeight: 600, letterSpacing: '.14em', textTransform: 'uppercase', zIndex: 1 }}>
-              <span style={{ color: p.color }}>{p.n}</span><span>{p.label}</span>
-            </div>
-          </div>
+          <button key={p.id} type="button" className="photo-cell" onClick={() => setViewer(i)} aria-label={`Open photo: ${p.label}`} style={{ padding: 0, border: 0, cursor: 'zoom-in', font: 'inherit', color: 'inherit', textAlign: 'left', position: 'relative', gridArea: pg.areas[i], background: '#0f0e14', outline: '2px solid transparent', outlineOffset: -2, '--hover-color': p.color, '--hover-glow': `${p.color}66` }}>
+            <img src={p.src} alt={p.label} loading="lazy" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: p.position }} />
+            <PhotoLabel n={p.n} label={p.label} color={p.color} />
+          </button>
         ))}
         <a href={instaUrl} target="_blank" rel="noopener noreferrer" className="insta-cta" style={{ gridArea: pg.cta, minWidth: 0, display: 'flex', flexWrap: 'wrap', gap: '6px 16px', justifyContent: 'space-between', alignItems: 'center', padding: '14px 20px', background: COLORS.pink, color: '#0b0a0f' }}>
           <span style={{ fontSize: 12, fontWeight: 600, letterSpacing: '.14em', textTransform: 'uppercase' }}>Tag us — get on the wall</span>
@@ -81,6 +100,15 @@ export function Gallery({ narrow, instaHandle, instaUrl }) {
           </span>
         </a>
       </div>
+      <button type="button" className="more-photos-btn" onClick={() => setViewer(PHOTOS.length)} aria-haspopup="dialog"
+        style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, width: '100%', marginTop: -2, padding: '14px 20px', background: '#0b0a0f', border: RULE, color: '#f3f2f2', font: 'inherit', fontSize: 12, fontWeight: 600, letterSpacing: '.14em', textTransform: 'uppercase', cursor: 'pointer' }}>
+        <span>View more photos · +{MORE_PHOTOS.length}</span>
+        <span className="more-photos-stack" aria-hidden="true">
+          {MORE_PHOTOS.slice(0, 3).map((p) => <img key={p.src} src={p.src} alt="" loading="lazy" />)}
+          <span style={{ color: COLORS.cyan, fontSize: 16, marginLeft: 8 }}>→</span>
+        </span>
+      </button>
+      {viewer != null && <PhotoViewer photos={ALL_PHOTOS} start={viewer} onClose={() => setViewer(null)} />}
     </section>
   );
 }

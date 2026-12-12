@@ -10,7 +10,7 @@ export const seo = {
   description:
     'See which PCs, VIP rigs and PS5 stations are free right now at Gaming Zone in Ulcinj. Check the live floor before you walk in, see prices and chat or call to reserve.',
   // Shown when a link to the site is shared (WhatsApp, Instagram, Facebook…). Path under public/.
-  image: '/uploads/interior-1.jpg',
+  image: '/uploads/gallery-01.jpg',
   logo: '/uploads/molo.jpg',
   instagram: 'https://instagram.com/molotov.gamingzone',
   phones: ['+38269454055', '+38269633263'],

@@ -5,10 +5,10 @@ export const COLORS = {
   red: '#ec3013',
 };
 
-// Setup of each kind of station. PC-11..15 on the top row have the new 320Hz panels.
+// Setup of each kind of station. PC-11..15 on the top row have the new 500Hz monitors.
 export const SPECS = {
   pc: ['360Hz monitor', 'Logitech G Pro X Superlight 1', 'HyperX Cloud 3'],
-  pcTop: ['320Hz new panel', 'Logitech G Pro X Superlight 1', 'HyperX Cloud 3'],
+  pcTop: ['500Hz monitor', 'Logitech G Pro X Superlight 1', 'HyperX Cloud 3'],
   premium: ['500Hz Alienware monitor', 'Logitech G Pro X Superlight 1', 'Hall Effect GamaKay keyboard'],
   ps5: ['PS5 · big screen', '2 or 4 controllers', 'FIFA, UFC & more'],
 };
